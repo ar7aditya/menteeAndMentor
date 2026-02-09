@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: mentee-portal
+
+  # Default profile uses H2 for easy local development
+  datasource:
+    url: jdbc:h2:mem:menteeportal;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration/h2
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# JWT Configuration
+# The secret must be at least 256 bits (32 bytes) and base64 encoded
+jwt:
+  secret: ${JWT_SECRET:bWVudGVlcG9ydGFsLXN1cGVyLXNlY3JldC1rZXktZm9yLWp3dC10b2tlbi1nZW5lcmF0aW9uLTIwMjY=}
+  access-token-expiration: 3600000      # 1 hour in milliseconds
+  refresh-token-expiration: 604800000   # 7 days in milliseconds
+
+# Logging
+logging:
+  level:
+    com.company.menteeportal: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+
+# CORS
+cors:
+  allowed-origins: http://localhost:5173,http://localhost:3000
+  allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+
+---
+# MySQL profile for production/staging
+spring:
+  config:
+    activate:
+      on-profile: mysql
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:menteeportal}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  h2:
+    console:
+      enabled: false
+
+  flyway:
+    locations: classpath:db/migration
+
+logging:
+  level:
+    com.company.menteeportal: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
